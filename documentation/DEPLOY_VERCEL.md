@@ -1,0 +1,34 @@
+# Publicação no GitHub e Vercel
+
+Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.py` são a entrada WSGI. Frontend e API ficam em dois projetos Vercel ligados ao mesmo repositório, com diretórios raiz diferentes.
+
+## Projeto API
+
+1. Importe o repositório GitHub no Vercel e defina **Root Directory** como `backend`.
+2. Selecione Python/Django (detecção automática).
+3. Conecte PostgreSQL gerenciado pela integração Neon; use a conexão pooled `DATABASE_URL`.
+4. Configure em Production e Preview:
+   - `DJANGO_SECRET_KEY`: segredo aleatório forte, diferente em cada ambiente.
+   - `DJANGO_DEBUG=0`.
+   - `DJANGO_ALLOWED_HOSTS=.vercel.app` (restrinja ao hostname próprio depois de configurar domínio).
+   - `DATABASE_URL`: conexão PostgreSQL com SSL, fornecida pela Neon.
+   - `CORS_ALLOWED_ORIGINS`: origem HTTPS exata do frontend.
+   - `CSRF_TRUSTED_ORIGINS`: a mesma origem HTTPS exata do frontend.
+5. Depois da primeira implantação, aplique migrações usando a `DATABASE_URL` de produção: `python manage.py migrate` dentro de `backend/`. Não execute migrações destrutivas no build.
+6. Confira `https://<api>.vercel.app/api/health/` antes de ligar o frontend.
+
+## Projeto frontend
+
+1. Importe o mesmo repositório como outro projeto Vercel e defina **Root Directory** como `frontend`.
+2. Build `npm run build`, output `dist` (já descrito em `frontend/vercel.json`).
+3. Configure `VITE_API_URL=https://<api>.vercel.app/api` para Production e Preview.
+4. Faça deploy e confirme cadastro, login e criação da empresa no domínio HTTPS.
+5. Atualize `CORS_ALLOWED_ORIGINS` e `CSRF_TRUSTED_ORIGINS` da API com a origem pública exata.
+
+## GitHub
+
+Crie um repositório **privado** chamado `gestao-sx`, envie a branch `main` e importe-o nos dois projetos Vercel. Nunca envie `.env`, credenciais ou dados reais. Habilite proteção de branch e exija build/testes antes de promover mudanças.
+
+## Limites conhecidos
+
+Vercel executa funções sem estado persistente: SQLite e arquivos locais não servem como banco. PostgreSQL é obrigatório. O backend usa conexões curtas para ambiente serverless. Redis/Celery ainda não está ativado na hospedagem; tarefas longas exigirão uma fila ou serviço separado.
