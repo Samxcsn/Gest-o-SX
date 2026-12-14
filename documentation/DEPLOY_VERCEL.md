@@ -17,6 +17,8 @@ Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.p
    - `CORS_ALLOWED_ORIGINS`: origem HTTPS exata do frontend.
    - `CSRF_TRUSTED_ORIGINS`: a mesma origem HTTPS exata do frontend.
    - `SECURE_SSL_REDIRECT=1` e `SECURE_HSTS_SECONDS=31536000` (padrões de produção); só habilite `SECURE_HSTS_INCLUDE_SUBDOMAINS=1` depois de confirmar HTTPS em todos os subdomínios.
+   - `FRONTEND_URL`: domínio HTTPS exato do frontend, usado em links de confirmação e recuperação.
+   - `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS=1` e `DEFAULT_FROM_EMAIL` para SMTP. O check de deploy bloqueia configuração de produção sem credenciais SMTP.
 5. Depois da primeira implantação, aplique migrações usando a `DATABASE_URL` de produção: `python manage.py migrate` dentro de `backend/`. Não execute migrações destrutivas no build.
 6. Confira `https://<api>.vercel.app/api/health/` antes de ligar o frontend.
 
@@ -29,6 +31,8 @@ Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.p
 5. Atualize `CORS_ALLOWED_ORIGINS` e `CSRF_TRUSTED_ORIGINS` da API com a origem pública exata.
 
 Antes de lançar, rode `python manage.py check --deploy` com as variáveis de produção e revise todos os avisos. HSTS preload e include-subdomains precisam de revisão com o domínio final para evitar bloquear subdomínios que não estejam servindo HTTPS.
+
+O cadastro exige confirmação de e-mail; recuperação de senha usa token de uso único. Os e-mails devem ser testados no domínio e no provedor definitivos antes de abrir cadastro público.
 
 ## GitHub
 

@@ -15,10 +15,26 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [authenticated, setAuthenticated] = useState(false)
   const [registering, setRegistering] = useState(false)
+  const [recovering, setRecovering] = useState(false)
+  const [resetLink, setResetLink] = useState(() => { const query = new URLSearchParams(location.search); return { uid: query.get('reset_uid') || '', token: query.get('reset_token') || '' } })
   const [theme, setTheme] = useState<'light' | 'dark'>(() => localStorage.getItem('sx-theme') === 'dark' ? 'dark' : 'light')
   const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date()).toLocaleUpperCase('pt-BR')
 
   useEffect(() => { localStorage.setItem('sx-theme', theme) }, [theme])
+
+  useEffect(() => {
+    const query = new URLSearchParams(location.search)
+    const uid = query.get('verify_uid'); const token = query.get('verify_token')
+    if (uid && token) {
+      fetch(`${API}/auth/verify-email/?${new URLSearchParams({ uid, token })}`).then(response => {
+        setNotice(response.ok ? 'E-mail confirmado. Agora você pode entrar.' : 'O link de confirmação é inválido ou expirou.')
+        history.replaceState({}, '', `${location.pathname}${location.hash}`)
+      }).catch(() => setNotice('Não foi possível confirmar o e-mail. Tente novamente.'))
+    } else if (query.get('verified')) {
+      setNotice('E-mail confirmado. Agora você pode entrar.')
+      history.replaceState({}, '', `${location.pathname}${location.hash}`)
+    }
+  }, [])
 
   async function loadTenants() {
     setBusy(true); setNotice('')
@@ -38,9 +54,43 @@ export default function App() {
       const csrfResponse = await fetch(`${API}/csrf/`, { credentials: 'include' })
       const { csrfToken } = await csrfResponse.json()
       const response = await fetch(`${API}/auth/${registering ? 'register' : 'login'}/`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify({ email, password }) })
-      if (!response.ok) throw new Error('Confira seu e-mail e senha e tente novamente.')
+      const payload = await response.json()
+      if (!response.ok) throw new Error(payload.detail || 'Confira seu e-mail e senha e tente novamente.')
+      if (registering) { setRegistering(false); setPassword(''); setNotice(payload.detail); return }
       setAuthenticated(true); setNotice('Sessão iniciada.'); await loadTenants()
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Falha ao entrar.') }
+    finally { setBusy(false) }
+  }
+
+  async function requestPasswordReset(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true)
+    try {
+      const csrfResponse = await fetch(`${API}/csrf/`, { credentials: 'include' }); const { csrfToken } = await csrfResponse.json()
+      const response = await fetch(`${API}/auth/password-reset/`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify({ email }) })
+      const payload = await response.json(); if (!response.ok) throw new Error(payload.detail || 'Não foi possível processar o pedido.')
+      setRecovering(false); setNotice(payload.detail)
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Falha ao solicitar recuperação.') }
+    finally { setBusy(false) }
+  }
+
+  async function completePasswordReset(event: React.FormEvent) {
+    event.preventDefault(); setBusy(true)
+    try {
+      const csrfResponse = await fetch(`${API}/csrf/`, { credentials: 'include' }); const { csrfToken } = await csrfResponse.json()
+      const response = await fetch(`${API}/auth/password-reset/confirm/`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify({ ...resetLink, password }) })
+      const payload = await response.json(); if (!response.ok) throw new Error(Array.isArray(payload.detail) ? payload.detail.join(' ') : payload.detail || 'Link inválido ou expirado.')
+      setResetLink({ uid: '', token: '' }); setPassword(''); setNotice(payload.detail); history.replaceState({}, '', `${location.pathname}${location.hash}`)
+    } catch (error) { setNotice(error instanceof Error ? error.message : 'Falha ao redefinir senha.') }
+    finally { setBusy(false) }
+  }
+
+  async function resendVerification() {
+    setBusy(true)
+    try {
+      const csrfResponse = await fetch(`${API}/csrf/`, { credentials: 'include' }); const { csrfToken } = await csrfResponse.json()
+      const response = await fetch(`${API}/auth/verify-email/resend/`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken }, body: JSON.stringify({ email }) })
+      const payload = await response.json(); setNotice(payload.detail)
+    } catch { setNotice('Não foi possível solicitar o reenvio agora.') }
     finally { setBusy(false) }
   }
 
@@ -82,7 +132,7 @@ export default function App() {
           <form className="add-card" onSubmit={createCompany}><div className="add-symbol">＋</div><div><b>Adicionar empresa</b><p>Configure um novo espaço para o seu negócio.</p><label htmlFor="company-name" className="sr-only">Razão social</label><input id="company-name" value={company} onChange={e => setCompany(e.target.value)} placeholder="Razão social" required minLength={2}/><button className="text-button" disabled={busy}>Criar empresa <ArrowRight size={14}/></button></div></form>
         </section>
         {authenticated && selectedTenantId && <BusinessWorkspace tenantId={selectedTenantId}/>}
-        {!authenticated && <section className="auth-panel"><div><div className="auth-mark"><LockKeyhole size={18}/></div><div><h2>{registering ? 'Crie sua conta' : 'Acesse sua conta'}</h2><p>{registering ? 'Cadastre seu acesso para começar.' : 'Entre para carregar ou criar empresas.'}</p></div></div><form onSubmit={signIn}><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@empresa.com" required/></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 12 caracteres" minLength={registering ? 12 : undefined} required/></label><button className="primary" disabled={busy}>{busy ? 'Aguarde…' : registering ? 'Criar conta' : 'Entrar'} <ArrowRight size={15}/></button><button className="text-button" type="button" onClick={() => setRegistering(!registering)}>{registering ? 'Já tenho uma conta' : 'Criar nova conta'}</button></form></section>}
+        {!authenticated && <section className="auth-panel"><div><div className="auth-mark"><LockKeyhole size={18}/></div><div><h2>{resetLink.uid ? 'Redefina sua senha' : recovering ? 'Recuperar acesso' : registering ? 'Crie sua conta' : 'Acesse sua conta'}</h2><p>{resetLink.uid ? 'Escolha uma senha nova e exclusiva.' : recovering ? 'Enviaremos instruções se a conta existir.' : registering ? 'Confirme seu e-mail para proteger sua conta.' : 'Entre para carregar ou criar empresas.'}</p></div></div><form onSubmit={resetLink.uid ? completePasswordReset : recovering ? requestPasswordReset : signIn}>{!resetLink.uid && <label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@empresa.com" required/></label>}{(!recovering || resetLink.uid) && <label>{resetLink.uid ? 'Nova senha' : 'Senha'}<input type="password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 12 caracteres" minLength={!resetLink.uid && !registering ? undefined : 12} required/></label>}<button className="primary" disabled={busy}>{busy ? 'Aguarde…' : resetLink.uid ? 'Redefinir senha' : recovering ? 'Enviar instruções' : registering ? 'Criar conta' : 'Entrar'} <ArrowRight size={15}/></button>{!recovering && !resetLink.uid && <button className="text-button" type="button" onClick={() => { setRegistering(!registering); setNotice('') }}>{registering ? 'Já tenho uma conta' : 'Criar nova conta'}</button>}{!registering && !resetLink.uid && <button className="text-button" type="button" onClick={() => { setRecovering(!recovering); setNotice('') }}>{recovering ? 'Voltar para entrar' : 'Esqueci minha senha'}</button>}{!registering && !recovering && !resetLink.uid && <button className="text-button" type="button" disabled={busy} onClick={() => void resendVerification()}>Reenviar confirmação de e-mail</button>}</form></section>}
         {notice && <div className="notice-text" role="status">{notice}</div>}
         <section className="quick-row"><div><div className="quick-icon blue"><ChartNoAxesCombined size={17}/></div><b>Indicadores em um só lugar</b><p>Acompanhe a saúde do seu negócio.</p></div><div><div className="quick-icon green"><ShieldCheck size={17}/></div><b>Seus dados protegidos</b><p>Acesso organizado por empresa e equipe.</p></div><div><div className="quick-icon purple"><Package size={17}/></div><b>Feito para crescer junto</b><p>Ative módulos conforme sua operação.</p></div></section>
         <footer><span>© 2026 Zentrix Tech</span><span>Gestão SX <i>•</i> Sua empresa sob controle.</span><a href="#ajuda">Central de ajuda</a></footer>
