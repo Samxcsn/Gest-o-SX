@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowRight, Building2, ChartNoAxesCombined, CircleHelp, Command, CreditCard, LayoutDashboard, LockKeyhole, Moon, Package, Search, ShieldCheck, Sun, Users } from 'lucide-react'
 
 type Tenant = { id: string; legal_name: string; trade_name: string; segment: string }
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8000/api'
+const API = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? 'http://localhost:8001/api' : '/api')
 
 export default function App() {
   const [tenants, setTenants] = useState<Tenant[]>([])

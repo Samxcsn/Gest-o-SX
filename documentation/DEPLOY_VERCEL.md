@@ -2,6 +2,8 @@
 
 Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.py` são a entrada WSGI. Frontend e API ficam em dois projetos Vercel ligados ao mesmo repositório, com diretórios raiz diferentes.
 
+**Plano:** a conta verificada está no Hobby, limitado a uso pessoal/não comercial. Um produto comercial exige Pro ou Enterprise. O Pro atualmente custa US$ 20/mês e inclui US$ 20 de crédito de uso; excedentes podem gerar cobrança. O spend management padrão pode permitir até US$ 200 por ciclo, então defina um teto menor antes de operar. O trial Pro de 14 dias volta para Hobby sem método de pagamento e não deve hospedar produção comercial depois desse prazo.
+
 ## Projeto API
 
 1. Importe o repositório GitHub no Vercel e defina **Root Directory** como `backend`.

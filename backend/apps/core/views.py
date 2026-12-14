@@ -1,3 +1,4 @@
+from django.db import connection
 from rest_framework import permissions, viewsets
 from django.contrib.auth import authenticate, login, logout, get_user_model
 from django.contrib.auth.password_validation import validate_password
@@ -17,7 +18,11 @@ from .serializers import TenantSerializer
 @api_view(["GET"])
 @permission_classes([permissions.AllowAny])
 def health(request):
-    return Response({"status": "ok", "service": "gestao-sx-api"})
+    try:
+        connection.ensure_connection()
+    except Exception:
+        return Response({"status": "unavailable", "service": "gestao-sx-api"}, status=503)
+    return Response({"status": "ok", "service": "gestao-sx-api", "database": "connected"})
 
 @ensure_csrf_cookie
 def csrf(request):

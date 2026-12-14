@@ -24,14 +24,14 @@ services:
     environment:
       POSTGRES_HOST: db
       REDIS_URL: redis://redis:6379/0
-    ports: ["8000:8000"]
+    ports: ["8001:8000"]
     depends_on:
       db: {condition: service_healthy}
       redis: {condition: service_healthy}
   frontend:
     build: ./frontend
     environment:
-      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api}
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8001/api}
     ports: ["5173:5173"]
     depends_on: [backend]
 volumes:

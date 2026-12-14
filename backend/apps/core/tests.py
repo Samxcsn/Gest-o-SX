@@ -57,3 +57,10 @@ def test_registration_rejects_short_password():
     response = client.post("/api/auth/register/", {"email": "short@example.com", "password": "weak"}, format="json")
     assert response.status_code == 400
     assert not User.objects.filter(email="short@example.com").exists()
+
+
+@pytest.mark.django_db
+def test_health_reports_database_connection():
+    response = APIClient().get("/api/health/")
+    assert response.status_code == 200
+    assert response.data == {"status": "ok", "service": "gestao-sx-api", "database": "connected"}
