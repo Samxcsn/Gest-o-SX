@@ -19,6 +19,7 @@ Fase 2 — Primeiro fluxo comercial vertical (fundação concluída; deploy pend
 - Vendas transacionais calculam preço no servidor, baixam estoque e criam recebível; cancelamento sem pagamento faz estorno de estoque.
 - Contas a receber com pagamentos parciais/finais imutáveis e acesso financeiro por papel.
 - Interface conectada às APIs para cadastrar clientes e produtos, consultar saldos, registrar entradas, emitir vendas e registrar recebimentos Pix.
+- Histórico de vendas com total em BRL, data/hora de São Paulo e cancelamento de venda não paga com confirmação.
 - Painel permite alternar entre empresas e encerrar sessão.
 - Cadastro agora exige confirmação por e-mail; foram adicionados reenvio de confirmação e recuperação de senha com token temporário/uso único. SMTP é configurável por ambiente.
 - Login bloqueia tentativas repetidas por conta; reenvio de confirmação e redefinição de senha têm intervalo mínimo por conta.
@@ -33,7 +34,7 @@ Node 26/npm 11 e Python 3.12 via `uv` disponíveis. API e Vite podem rodar local
 - Validar integração visual via execução do stack completo.
 - Completar convites, 2FA e permissões granulares.
 - Configurar limitação por IP/anti-bot no perímetro e proteção de cadastro contra criação automatizada de contas.
-- Refinar interface comercial: edição/arquivamento, busca, seleção de cliente/produto e validação ponta a ponta no navegador.
+- Refinar interface comercial: edição/arquivamento e busca; validação ponta a ponta continua pendente no navegador.
 - Completar estorno de pagamentos, contas a pagar, despesas, fornecedores, relatórios e demais fluxos do roadmap.
 - Validar migrações e suíte contra PostgreSQL/Compose quando Docker estiver disponível.
 - Executar revisão de segurança externa e resolver os avisos de `check --deploy` depois que domínio e topologia HTTPS forem definidos.
