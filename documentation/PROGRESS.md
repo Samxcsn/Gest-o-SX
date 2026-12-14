@@ -7,7 +7,7 @@ Fase 2 — Primeiro fluxo comercial vertical (fundação concluída; deploy pend
 - Workspace inspecionado: vazio, sem Git.
 - Documentação de arquitetura, roadmap, modelo, segurança e aceite.
 - Compose, cadastro/login por sessão com CSRF, cadastro de empresa, memberships/roles iniciais e auditoria.
-- Testes da fundação passaram; a suíte atual tem 16 testes e passa em SQLite. `manage.py check`, `makemigrations --check` e Ruff passam.
+- Testes da fundação passaram; a suíte atual tem 17 testes e passa em SQLite. `manage.py check`, `makemigrations --check` e Ruff passam.
 - Build de produção do frontend passou; instalação npm reportou zero vulnerabilidades.
 - Tema claro/escuro alternável com preferência persistida no navegador.
 - Configuração de deployment Vercel e CI GitHub Actions adicionadas.
@@ -22,9 +22,9 @@ Fase 2 — Primeiro fluxo comercial vertical (fundação concluída; deploy pend
 - Painel permite alternar entre empresas e encerrar sessão.
 - Cadastro agora exige confirmação por e-mail; foram adicionados reenvio de confirmação e recuperação de senha com token temporário/uso único. SMTP é configurável por ambiente.
 - Login bloqueia tentativas repetidas por conta; reenvio de confirmação e redefinição de senha têm intervalo mínimo por conta.
-- Novas migrações adicionadas; suíte passou com dezesseis testes, `manage.py check`, Ruff e verificação de migrações.
+- Novas migrações adicionadas; suíte passou com dezessete testes, `manage.py check`, Ruff e verificação de migrações.
 - Endurecimento HTTPS/HSTS definido para configuração de produção; subdomínios e preload permanecem escolha explícita de domínio.
-- Auditoria de dependências Python e `npm audit --omit=dev` sem vulnerabilidades conhecidas.
+- Auditorias de dependências Python e npm sem vulnerabilidades conhecidas.
 
 ## Ambiente
 Node 26/npm 11 e Python 3.12 via `uv` disponíveis. API e Vite podem rodar localmente; SQLite fica para desenvolvimento. Docker não está instalado. PostgreSQL/Compose ainda não foram validados.

@@ -1,4 +1,5 @@
 from decimal import Decimal
+from unittest.mock import patch
 
 import pytest
 from rest_framework.test import APIClient
@@ -139,3 +140,39 @@ def test_cancelling_unpaid_sale_restores_stock_and_keeps_movement_history():
     assert response.data["status"] == "cancelled"
     assert InventoryBalance.objects.get(pk=balance.pk).on_hand == Decimal("4.000")
     assert InventoryMovement.objects.filter(reference_id=sale_id).count() == 2
+
+
+@pytest.mark.django_db
+def test_sale_and_audit_write_rollback_together():
+    user = User.objects.create_user(
+        email="audit@example.com", password="strong-password-123"
+    )
+    tenant = Tenant.objects.create(legal_name="Loja Auditoria")
+    Membership.objects.create(user=user, tenant=tenant, role="owner")
+    customer = Customer.objects.create(tenant=tenant, name="Cliente")
+    product = Product.objects.create(
+        tenant=tenant, name="Produto", sale_price=Decimal("10.00")
+    )
+    InventoryBalance.objects.filter(tenant=tenant, product=product).update(
+        on_hand=Decimal("3")
+    )
+    client = APIClient()
+    client.force_login(user)
+    client.raise_request_exception = False
+
+    with patch("apps.sales.views.AuditEvent.objects.create", side_effect=RuntimeError):
+        response = client.post(
+            "/api/sales/",
+            {
+                "customer": str(customer.pk),
+                "items": [{"product": str(product.pk), "quantity": "1"}],
+            },
+            format="json",
+            HTTP_X_TENANT_ID=str(tenant.pk),
+        )
+
+    assert response.status_code == 500
+    assert not tenant.sales.exists()
+    assert InventoryBalance.objects.get(
+        tenant=tenant, product=product
+    ).on_hand == Decimal("3.000")

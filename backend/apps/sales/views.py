@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError as APIValidationError
@@ -36,6 +37,7 @@ class SaleViewSet(viewsets.GenericViewSet):
     def retrieve(self, request, pk=None):
         return Response(self.get_serializer(self.get_object()).data)
 
+    @transaction.atomic
     def create(self, request):
         data = SaleCreateSerializer(data=request.data)
         data.is_valid(raise_exception=True)
@@ -60,6 +62,7 @@ class SaleViewSet(viewsets.GenericViewSet):
         return Response(self.get_serializer(sale).data, status=status.HTTP_201_CREATED)
 
     @action(detail=True, methods=["post"])
+    @transaction.atomic
     def cancel(self, request, pk=None):
         try:
             sale = cancel_sale(

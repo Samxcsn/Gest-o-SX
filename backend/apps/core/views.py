@@ -75,8 +75,10 @@ def session_login(request):
         and known_user.login_locked_until > now
     ):
         return JsonResponse(
-            {"detail": "Muitas tentativas. Aguarde alguns minutos e tente novamente."},
-            status=429,
+            {
+                "detail": "E-mail ou senha inválidos. Aguarde um pouco e tente novamente."
+            },
+            status=400,
         )
     user = authenticate(
         request,
@@ -106,11 +108,16 @@ def session_login(request):
                 if locked.login_locked_until and locked.login_locked_until > now:
                     return JsonResponse(
                         {
-                            "detail": "Muitas tentativas. Aguarde alguns minutos e tente novamente."
+                            "detail": "E-mail ou senha inválidos. Aguarde um pouco e tente novamente."
                         },
-                        status=429,
+                        status=400,
                     )
-        return JsonResponse({"detail": "E-mail ou senha inválidos."}, status=400)
+        return JsonResponse(
+            {
+                "detail": "E-mail ou senha inválidos. Aguarde um pouco e tente novamente."
+            },
+            status=400,
+        )
     if user.failed_login_attempts or user.login_locked_until:
         model.objects.filter(pk=user.pk).update(
             failed_login_attempts=0,

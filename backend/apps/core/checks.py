@@ -13,6 +13,13 @@ def check_production_email_configuration(app_configs, **kwargs):
             ("EMAIL_HOST_USER", settings.EMAIL_HOST_USER),
             ("EMAIL_HOST_PASSWORD", settings.EMAIL_HOST_PASSWORD),
             (
+                "EMAIL_BACKEND",
+                settings.EMAIL_BACKEND
+                if settings.EMAIL_BACKEND
+                == "django.core.mail.backends.smtp.EmailBackend"
+                else "",
+            ),
+            (
                 "DEFAULT_FROM_EMAIL",
                 ""
                 if "example.com" in settings.DEFAULT_FROM_EMAIL

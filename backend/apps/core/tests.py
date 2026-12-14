@@ -176,8 +176,8 @@ def test_login_locks_after_five_bad_passwords_and_valid_login_clears_lock():
     ]
     blocked = client.post("/api/auth/login/", payload, format="json")
     user.refresh_from_db()
-    assert [response.status_code for response in responses] == [400, 400, 400, 400, 429]
-    assert blocked.status_code == 429
+    assert [response.status_code for response in responses] == [400, 400, 400, 400, 400]
+    assert blocked.status_code == 400
     assert user.login_locked_until is not None
 
     user.login_locked_until = None

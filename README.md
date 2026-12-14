@@ -18,3 +18,5 @@ Sem Docker: instale `backend/requirements-dev.txt`, aplique migrações e rode D
 Cadastro com confirmação por e-mail, login por sessão/CSRF, recuperação de senha, empresas multi-tenant, clientes e catálogo, movimentações auditadas de estoque, vendas com preço do servidor e contas a receber com pagamentos parciais. O frontend oferece tema claro/escuro e operações básicas dos módulos.
 
 **Ainda não é produção nem está pronto para venda.** O ambiente validado usa SQLite; PostgreSQL, email SMTP real, implantação, restauração de backups, revisão de segurança e cobrança de planos ainda precisam ser concluídos. Veja as pendências atuais em `documentation/PROGRESS.md`.
+
+O checklist de liberação está em [`documentation/RELEASE_READINESS.md`](documentation/RELEASE_READINESS.md).

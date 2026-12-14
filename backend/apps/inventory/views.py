@@ -1,5 +1,5 @@
 from django.core.exceptions import ValidationError
-from django.db import models
+from django.db import models, transaction
 from rest_framework import permissions, status, viewsets
 from rest_framework.exceptions import ValidationError as APIValidationError
 from rest_framework.response import Response
@@ -55,6 +55,7 @@ class InventoryMovementViewSet(viewsets.GenericViewSet):
         data = self.get_serializer(page or queryset, many=True).data
         return self.get_paginated_response(data) if page is not None else Response(data)
 
+    @transaction.atomic
     def create(self, request):
         serializer = MovementRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)

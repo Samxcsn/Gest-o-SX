@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import permissions, viewsets
 
 from apps.audit.models import AuditEvent
@@ -20,10 +21,12 @@ class CustomerViewSet(viewsets.ModelViewSet):
             return [permissions.IsAuthenticated()]
         return [permissions.IsAuthenticated(), CanWriteTenant()]
 
+    @transaction.atomic
     def perform_create(self, serializer):
         customer = serializer.save(tenant=self.request.tenant)
         AuditEvent.objects.create(tenant=self.request.tenant, actor=self.request.user, action="customer.created", object_type="Customer", object_id=str(customer.pk))
 
+    @transaction.atomic
     def perform_update(self, serializer):
         customer = serializer.save()
         AuditEvent.objects.create(tenant=self.request.tenant, actor=self.request.user, action="customer.updated", object_type="Customer", object_id=str(customer.pk))
