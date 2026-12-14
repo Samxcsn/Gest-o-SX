@@ -10,5 +10,8 @@ node_modules/
 dist/
 coverage/
 *.log
+*.tsbuildinfo
 media/
 staticfiles/
+frontend/vite.config.js
+frontend/vite.config.d.ts
