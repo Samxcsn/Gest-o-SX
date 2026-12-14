@@ -16,6 +16,7 @@ Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.p
    - `DATABASE_URL`: conexão PostgreSQL com SSL, fornecida pela Neon.
    - `CORS_ALLOWED_ORIGINS`: origem HTTPS exata do frontend.
    - `CSRF_TRUSTED_ORIGINS`: a mesma origem HTTPS exata do frontend.
+   - `SECURE_SSL_REDIRECT=1` e `SECURE_HSTS_SECONDS=31536000` (padrões de produção); só habilite `SECURE_HSTS_INCLUDE_SUBDOMAINS=1` depois de confirmar HTTPS em todos os subdomínios.
 5. Depois da primeira implantação, aplique migrações usando a `DATABASE_URL` de produção: `python manage.py migrate` dentro de `backend/`. Não execute migrações destrutivas no build.
 6. Confira `https://<api>.vercel.app/api/health/` antes de ligar o frontend.
 
@@ -26,6 +27,8 @@ Vercel reconhece Django e Python automaticamente; o `manage.py` e `config/wsgi.p
 3. Configure `VITE_API_URL=https://<api>.vercel.app/api` para Production e Preview.
 4. Faça deploy e confirme cadastro, login e criação da empresa no domínio HTTPS.
 5. Atualize `CORS_ALLOWED_ORIGINS` e `CSRF_TRUSTED_ORIGINS` da API com a origem pública exata.
+
+Antes de lançar, rode `python manage.py check --deploy` com as variáveis de produção e revise todos os avisos. HSTS preload e include-subdomains precisam de revisão com o domínio final para evitar bloquear subdomínios que não estejam servindo HTTPS.
 
 ## GitHub
 

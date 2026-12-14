@@ -35,8 +35,8 @@ export default function BusinessWorkspace({ tenantId }: { tenantId: string }) {
     try {
       const [c, p, b, r] = await Promise.all([req('customers/'), req('products/'), req('inventory/balances/'), req('finance/receivables/')])
       setCustomers(c); setProducts(p); setBalances(b); setReceivables(r)
-      if (!selectedCustomer && c[0]) setSelectedCustomer(c[0].id)
-      if (!selectedProduct && p[0]) setSelectedProduct(p[0].id)
+      setSelectedCustomer(c[0]?.id || '')
+      setSelectedProduct(p[0]?.id || '')
     } catch (error) { setNotice(error instanceof Error ? error.message : 'Falha ao carregar.') }
   }
   useEffect(() => { void load() }, [tenantId])
